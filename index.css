@@ -1,0 +1,10 @@
+/*
+ * isotope — what the script needs from CSS. The grid itself is the page's:
+ * a CSS grid, flex rows, or @plusguard/masonry, whose cards move.
+ */
+
+/* A card left out stays out, whatever display the page gives cards. */
+[data-pg-isotope] > [hidden],
+[data-pg-isotope-empty][hidden] {
+    display: none !important;
+}

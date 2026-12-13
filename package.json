@@ -1,0 +1,47 @@
+{
+    "name": "@plusguard/isotope",
+    "version": "1.0.0",
+    "description": "Filter and sort the cards on a page — buttons, checkboxes, search and sort keys as HTML attributes. OR within a group, AND across groups, counts, the choice in the address. On a @plusguard/masonry grid the cards fade out and in and the rest glide into place. Zero dependencies.",
+    "type": "module",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        },
+        "./index.css": "./index.css"
+    },
+    "files": [
+        "dist",
+        "index.ts",
+        "index.css",
+        "README.md",
+        "LICENSE"
+    ],
+    "sideEffects": [
+        "*.css"
+    ],
+    "scripts": {
+        "build": "npx -p typescript tsc index.ts --outDir dist --declaration --target es2020 --module es2020 --lib dom,dom.iterable,es2020 --strict"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "license": "MIT",
+    "author": "PlusGuard",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/omisilli/isotope.git"
+    },
+    "keywords": [
+        "isotope",
+        "filter",
+        "sort",
+        "grid",
+        "gallery",
+        "portfolio",
+        "masonry",
+        "vanilla"
+    ]
+}
