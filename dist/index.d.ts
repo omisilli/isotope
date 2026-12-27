@@ -1,4 +1,4 @@
-export declare const VERSION = "1.0.0";
+export declare const VERSION = "1.1.0";
 export type IsotopeChoice = {
     filter?: Record<string, string | string[]>;
     search?: string;

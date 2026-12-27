@@ -66,7 +66,7 @@
  * pg-isotope:filter after every change.
  */
 
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 
 const ROOT = "data-pg-isotope";
 const URL_ATTR = "data-pg-isotope-url";
