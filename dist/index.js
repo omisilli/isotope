@@ -65,7 +65,7 @@
  * returns its cleanup. filterIsotope() chooses from code. Each grid says
  * pg-isotope:filter after every change.
  */
-export const VERSION = "1.1.0";
+export const VERSION = "1.1.1";
 const ROOT = "data-pg-isotope";
 const URL_ATTR = "data-pg-isotope-url";
 const TAGS = "data-pg-isotope-tags";

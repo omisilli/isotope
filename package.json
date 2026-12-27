@@ -1,6 +1,6 @@
 {
     "name": "@plusguard/isotope",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Filter and sort the cards on a page — buttons, checkboxes, search and sort keys as HTML attributes. OR within a group, AND across groups, counts, the choice in the address; cards that come later are filtered before they are drawn. On a @plusguard/masonry grid the cards fade out and in and the rest glide into place. Zero dependencies.",
     "type": "module",
     "main": "./dist/index.js",
