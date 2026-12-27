@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { ReactLenis, useLenis } from "lenis/react";
 import "lenis/dist/lenis.css";
 import { initIsotope } from "@plusguard/isotope";
@@ -33,17 +33,10 @@ function LenisResize() {
     const lenis = useLenis();
     useEffect(() => {
         if (!lenis) return;
+        // Every grid's: the event does not bubble, so it is heard on its way down.
         const resize = () => lenis.resize();
-        const grids = document.querySelectorAll("[data-pg-isotope]");
-        grids.forEach((g) => {
-            g.addEventListener("pg-isotope:filter", resize);
-            g.addEventListener("pg-masonry:layout", resize);
-        });
-        return () =>
-            grids.forEach((g) => {
-                g.removeEventListener("pg-isotope:filter", resize);
-                g.removeEventListener("pg-masonry:layout", resize);
-            });
+        document.addEventListener("pg-masonry:layout", resize, true);
+        return () => document.removeEventListener("pg-masonry:layout", resize, true);
     }, [lenis]);
     return null;
 }
@@ -69,6 +62,20 @@ function Said({ grid }: { grid: RefObject<HTMLDivElement | null> }) {
         return () => el.removeEventListener("pg-isotope:filter", on);
     }, [grid]);
     return <p className="said">{text}</p>;
+}
+
+/* A picture from media/: its JPEG, and AVIFs of it for the browser to choose from — of
+   its own width and narrower ones. */
+function Picture({ n, width, height, sizes }: { n: number; width: number; height: number; sizes: string }) {
+    const name = `media/gallery-${n}-small`;
+    const narrower = width === 800 ? [360, 560] : [360];
+    const files = [...narrower.map((w) => `${name}-${w}.avif ${w}w`), `${name}.avif ${width}w`];
+    return (
+        <picture>
+            <source type="image/avif" srcSet={files.join(", ")} sizes={sizes} />
+            <img src={`${name}.jpg`} width={width} height={height} alt="" loading="lazy" />
+        </picture>
+    );
 }
 
 /* 1, 3 · The projects: a picture, a name, where and when. */
@@ -100,12 +107,12 @@ function Projects() {
         <>
             <div className="row" role="group" aria-label="Kind" data-pg-isotope-for="projects" data-pg-isotope-group="type">
                 <button data-pg-isotope-filter="*">
-                    All<span data-pg-isotope-count></span>
+                    All<span data-pg-isotope-count=""></span>
                 </button>
                 {KINDS.map(([value, label]) => (
                     <button key={value} data-pg-isotope-filter={value}>
                         {label}
-                        <span data-pg-isotope-count></span>
+                        <span data-pg-isotope-count=""></span>
                     </button>
                 ))}
             </div>
@@ -116,11 +123,12 @@ function Projects() {
                 data-pg-isotope=""
                 data-pg-masonry=""
                 data-pg-masonry-layout="rows"
+                data-pg-isotope-active="all"
             >
                 {PROJECTS.map(([name, city, year, tags, n, w, h]) => (
                     <article key={name} className="project" data-pg-isotope-tags={tags}>
                         <div className="pg-imageGroup">
-                            <img src={`media/gallery-${n}-small.jpg`} width={w} height={h} alt="" loading="lazy" />
+                            <Picture n={n} width={w} height={h} sizes="(min-width: 80rem) 25rem, (min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 34vw" />
                         </div>
                         <div className="words">
                             <h3>{name}</h3>
@@ -180,7 +188,7 @@ function Journal() {
                         <label key={value}>
                             <input type="checkbox" data-pg-isotope-filter={value} />
                             {label}
-                            <span data-pg-isotope-count></span>
+                            <span data-pg-isotope-count=""></span>
                         </label>
                     ))}
                 </div>
@@ -198,7 +206,7 @@ function Journal() {
                 {ARTICLE_KINDS.map(([value, label]) => (
                     <button key={value} data-pg-isotope-filter={value}>
                         {label}
-                        <span data-pg-isotope-count></span>
+                        <span data-pg-isotope-count=""></span>
                     </button>
                 ))}
             </div>
@@ -213,7 +221,7 @@ function Journal() {
                 <button data-pg-isotope-reset="">Clear</button>
             </div>
             <p className="result" data-pg-isotope-for="journal" aria-live="polite">
-                <span data-pg-isotope-result></span> of {ARTICLES.length} articles
+                <span data-pg-isotope-result="">{ARTICLES.length}</span> of {ARTICLES.length} articles
             </p>
             <div
                 ref={grid}
@@ -235,7 +243,7 @@ function Journal() {
                     </article>
                 ))}
             </div>
-            <p className="empty" data-pg-isotope-for="journal" data-pg-isotope-empty="">
+            <p className="empty" data-pg-isotope-for="journal" data-pg-isotope-empty="" hidden>
                 No articles with all of these.
                 <button data-pg-isotope-for="journal" data-pg-isotope-reset="">
                     Clear
@@ -269,7 +277,7 @@ function Walls() {
                 {PROJECTS.map(([name, , year, tags, n, w, h]) => (
                     <article key={name} className="wall" data-pg-isotope-tags={tags} data-pg-isotope-sort-year={year}>
                         <div className="pg-imageGroup" style={{ aspectRatio: `${w} / ${h}` }}>
-                            <img src={`media/gallery-${n}-small.jpg`} width={w} height={h} alt="" loading="lazy" />
+                            <Picture n={n} width={w} height={h} sizes="auto, (min-width: 80rem) 25rem, (min-width: 64rem) 33vw, 50vw" />
                         </div>
                         <div className="words">
                             {name} <span>· {year}</span>
@@ -282,9 +290,10 @@ function Walls() {
     );
 }
 
-/* The page reads its address once it is drawn: ?lenis. */
-function useQuery(): URLSearchParams | null {
-    const [query, setQuery] = useState<URLSearchParams | null>(null);
+/* Drawn as nothing is chosen — on the server too — and the address read once it is on
+   screen: ?lenis. */
+function useQuery(): URLSearchParams {
+    const [query, setQuery] = useState(() => new URLSearchParams());
     useEffect(() => setQuery(new URLSearchParams(location.search)), []);
     return query;
 }
@@ -322,7 +331,6 @@ function Switch({ name, value, children }: { name: string; value: string; childr
 
 export default function Example() {
     const query = useQuery();
-    if (!query) return null;
 
     return (
         <>
@@ -349,6 +357,7 @@ export default function Example() {
                             With Lenis
                         </Switch>
                     </div>
+                    <SchemeSwitch />
                 </header>
 
                 <section>
@@ -390,4 +399,51 @@ export default function Example() {
             <IsotopeInit />
         </>
     );
+}
+
+/* ---------- The example's own: the colour scheme, one for every example ---- */
+
+function SchemeSwitch() {
+    const [choice, setChoice] = useScheme();
+    // Before the paint, not after it: no flash of the other one.
+    useLayoutEffect(() => {
+        const system = matchMedia("(prefers-color-scheme: dark)");
+        const apply = () => {
+            const dark = choice === "dark" || (choice === "system" && system.matches);
+            document.documentElement.dataset.scheme = dark ? "dark" : "light";
+        };
+        apply();
+        system.addEventListener("change", apply);
+        return () => system.removeEventListener("change", apply);
+    }, [choice]);
+    return (
+        <div className="scheme" role="group" aria-label="Colour scheme">
+            {["system", "light", "dark"].map((c) => (
+                <button key={c} type="button" aria-pressed={c === choice} onClick={() => setChoice(c)}>
+                    {c[0].toUpperCase() + c.slice(1)}
+                </button>
+            ))}
+        </div>
+    );
+}
+
+function useScheme() {
+    const value = useSyncExternalStore(
+        listen,
+        () => localStorage.getItem("pg-example-scheme") || "system",
+        () => "system",
+    );
+    const set = (next: string) => {
+        localStorage.setItem("pg-example-scheme", next);
+        dispatchEvent(new Event("pg-example:kept"));
+    };
+    return [value, set] as const;
+}
+function listen(changed: () => void) {
+    addEventListener("storage", changed);
+    addEventListener("pg-example:kept", changed);
+    return () => {
+        removeEventListener("storage", changed);
+        removeEventListener("pg-example:kept", changed);
+    };
 }

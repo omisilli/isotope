@@ -1,0 +1,397 @@
+/*
+ * The page's look, the same in the static and the React example: that of
+ * examples/static, with skeleton's grey in what the server sends.
+ *
+ * No data-pg-scrollbar-gutter: the column keeps 1.25rem to the screen's edge,
+ * wider than our bar's strip.
+ */
+
+:root {
+    --bg: #f6f6f4;
+    --surface: #ffffff;
+    --fg: #18181b;
+    --muted: #6b6b72;
+    --line: #e4e4e0;
+    --red: #ff0033;
+    color-scheme: light;
+}
+/* Dark: as the switch says — or the system, its default. */
+:root[data-scheme="dark"] {
+    --bg: #111113;
+    --surface: #1b1b1f;
+    --fg: #ededef;
+    --muted: #9a9aa3;
+    --line: #2c2c31;
+    color-scheme: dark;
+}
+* {
+    box-sizing: border-box;
+    margin: 0;
+}
+body {
+    font:
+        16px/1.6 system-ui,
+        -apple-system,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+}
+a {
+    color: inherit;
+}
+code {
+    font:
+        0.85em/1.4 ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
+    padding: 0.15em 0.4em;
+    border-radius: 0.35em;
+    background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+header,
+section {
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 3rem 1.25rem 0;
+}
+section:last-of-type {
+    padding-bottom: 6rem;
+}
+h1 {
+    font-size: 1.6rem;
+    margin-bottom: 0.5rem;
+}
+h2 {
+    font-size: 1.2rem;
+    margin-bottom: 0.35rem;
+}
+header > p,
+section > p {
+    color: var(--muted);
+    margin-bottom: 1rem;
+    max-width: 46rem;
+}
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+.row > span {
+    font-size: 0.8125rem;
+    color: var(--muted);
+    min-width: 6.5rem;
+}
+.row a,
+.row button,
+.row select,
+.row input[type="search"] {
+    font: inherit;
+    font-size: 0.85rem;
+    text-decoration: none;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    color: var(--fg);
+    background: var(--surface);
+    cursor: pointer;
+}
+.row input[type="search"] {
+    cursor: text;
+    min-width: 14rem;
+}
+/* On a phone 16px: under it, iOS zooms the page in on a field. */
+.row select,
+.row input[type="search"] {
+    font-size: 1rem;
+}
+@media (min-width: 48rem) {
+    .row select,
+    .row input[type="search"] {
+        font-size: 0.85rem;
+    }
+}
+.row [aria-current="true"],
+.row [aria-pressed="true"] {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+}
+/* A filter's count: how many it would show. */
+[data-pg-isotope-count] {
+    margin-left: 0.35rem;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.6;
+}
+/* Not written yet: its room is kept, so no button grows. */
+[data-pg-isotope-count]:empty::before {
+    content: "0" / "";
+    visibility: hidden;
+}
+[data-pg-isotope-filter="*"] [data-pg-isotope-count]:empty::before {
+    content: "00" / "";
+}
+.checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    font-size: 0.875rem;
+}
+.checks label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+}
+.scheme {
+    display: inline-flex;
+    width: fit-content;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+}
+.scheme button {
+    padding: 0.35rem 0.8rem;
+    margin: 0;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    color: var(--muted);
+    background: none;
+    cursor: pointer;
+}
+.scheme button[aria-pressed="true"] {
+    color: var(--bg);
+    background: var(--fg);
+}
+/* What the grid said last: pg-isotope:filter. */
+.said {
+    margin-top: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--muted);
+    /* Its line is there before the words are. */
+    min-height: 1lh;
+}
+.result {
+    font-size: 0.875rem;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+}
+.empty {
+    padding: 2rem 1rem;
+    border: 1px dashed var(--line);
+    border-radius: 0.9rem;
+    text-align: center;
+    color: var(--muted);
+}
+.empty button {
+    margin-left: 0.35rem;
+    padding: 0;
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    color: var(--red);
+    background: none;
+    cursor: pointer;
+}
+
+/* 1 · The projects: masonry in rows. Two columns on a phone, three
+   from 64rem — and with "All", smaller cards, one column more. The
+   grid says "all" in its markup, so it is so before the script. */
+.projects {
+    --pg-masonry-columns: 2;
+}
+.projects[data-pg-isotope-active="all"] {
+    --pg-masonry-columns: 3;
+}
+@media (min-width: 64rem) {
+    .projects {
+        --pg-masonry-columns: 3;
+    }
+    .projects[data-pg-isotope-active="all"] {
+        --pg-masonry-columns: 4;
+    }
+}
+.project {
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    overflow: hidden;
+    background: var(--surface);
+}
+.project .pg-imageGroup {
+    aspect-ratio: 4 / 3;
+}
+.project .words {
+    padding: 0.7rem 0.9rem 0.85rem;
+}
+.project :is(h3, .name) {
+    font-size: 0.95rem;
+    line-height: 1.35;
+}
+.project :is(p, .place) {
+    font-size: 0.8125rem;
+    color: var(--muted);
+}
+
+/* 2 · The journal: masonry in rows, the cards of a row the same
+   height — the last line at the foot of each. */
+.journal {
+    --pg-masonry-columns: 1;
+}
+@media (min-width: 40rem) {
+    .journal {
+        --pg-masonry-columns: 2;
+    }
+}
+@media (min-width: 64rem) {
+    .journal {
+        --pg-masonry-columns: 3;
+    }
+}
+.article {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    background: var(--surface);
+}
+.article :is(h3, .title) {
+    font-size: 1rem;
+    line-height: 1.35;
+}
+.article :is(p, .line) {
+    margin-top: 0.35rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+}
+.article .meta {
+    margin-top: auto;
+    padding-top: 0.9rem;
+    font-size: 0.8125rem;
+    color: var(--muted);
+}
+
+/* 3 · Cascading: the pictures at their own shapes. */
+.walls {
+    --pg-masonry-columns: 2;
+    --pg-masonry-row-gap: 1.25rem;
+}
+@media (min-width: 64rem) {
+    .walls {
+        --pg-masonry-columns: 3;
+    }
+}
+.wall {
+    border-radius: 0.9rem;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+}
+.wall .words {
+    padding: 0.6rem 0.9rem 0.75rem;
+    font-size: 0.875rem;
+}
+.wall .words span {
+    color: var(--muted);
+}
+
+/* ---------- The skeleton every site of ours stands on ---------- */
+
+/* The page above, the footer below, at the screen's bottom however short the
+   page is. */
+.pg-body {
+    width: 100%;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
+.pg-bodyUp {
+    width: 100%;
+    flex: 1;
+}
+.pg-bodyDown {
+    width: 100%;
+    overflow: hidden;
+}
+.foot {
+    padding: 2rem 1.25rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+}
+
+/* ---------- On their way ---------- */
+
+/* A picture's box shines until its file is there, or has failed: image marks
+   the picture. Its corners are the card's. */
+.pg-imageGroup {
+    --pg-skeleton-radius: 0px;
+}
+[data-pg-skeleton]:has([data-pg-image-state]) {
+    background-image: none;
+    animation: none;
+}
+/* A card's words, by the card's own width — so whatever the columns: how many
+   lines each is likely to take, in --s, and wider --m, --l, --x. */
+[aria-busy="true"] .words {
+    container: words / inline-size;
+}
+[aria-busy="true"] > .article {
+    container: article / inline-size;
+}
+[data-pg-skeleton="text"] {
+    --pg-skeleton-lines: var(--s, 1);
+}
+@container words (min-width: 7.5rem) {
+    [data-pg-skeleton="text"] {
+        --pg-skeleton-lines: var(--m, 1);
+    }
+}
+@container words (min-width: 12rem) {
+    [data-pg-skeleton="text"] {
+        --pg-skeleton-lines: var(--l, 1);
+    }
+}
+@container words (min-width: 13.5rem) {
+    [data-pg-skeleton="text"] {
+        --pg-skeleton-lines: var(--x, 1);
+    }
+}
+@container article (min-width: 18rem) {
+    [data-pg-skeleton="text"] {
+        --pg-skeleton-lines: var(--m, 1);
+    }
+}
+@container article (min-width: 21rem) {
+    [data-pg-skeleton="text"] {
+        --pg-skeleton-lines: var(--l, 1);
+    }
+}
+@container article (min-width: 22.5rem) {
+    [data-pg-skeleton="text"] {
+        --pg-skeleton-lines: var(--x, 1);
+    }
+}
+[aria-busy="true"] .meta {
+    --pg-skeleton-last: 5.5rem;
+}
+/* How many show: grey as long as there is no number to say. */
+.result[data-pg-skeleton] {
+    width: 8rem;
+    color: transparent;
+    --pg-skeleton-last: 100%;
+}

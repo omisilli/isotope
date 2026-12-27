@@ -162,6 +162,30 @@ The attribute is written before the cards change, so masonry lays them
 out in the new columns at once. On a CSS grid,
 `grid-template-columns` the same way.
 
+### Cards from the server
+
+Cards fetched after the page stand grey first. Say so on the grid with
+`aria-busy="true"`, and isotope leaves what is in it alone — grey cards
+have no words, so every filter would hide them all:
+
+```html
+<div id="journal" data-pg-isotope data-pg-isotope-url aria-busy="true">
+    <div class="article">…grey…</div>
+</div>
+```
+
+- **The controls answer already.** A button pressed, a box ticked, a word
+  typed is taken, shown on the control and written in the address. The
+  counts and the result stay empty and the empty note hidden: there is
+  nothing to count yet.
+- **The cards that come are filtered before they are drawn** — by what was
+  chosen meanwhile, or by the address. None shows for a moment and goes.
+
+Either put the real grid in the grey one's place — the same `id`, without
+`aria-busy` — or change the cards inside it and take `aria-busy` away. On
+a masonry grid the first is better: a new grid is laid out at once, while
+cards swapped inside one fade in as new.
+
 ### Before the script
 
 Every card shows, in the page's order; the buttons are plain buttons.
@@ -181,6 +205,7 @@ grid, its columns and its movement are the site's or masonry's.
 | --------- | -- | --- |
 | `data-pg-isotope` | the grid | Each child element is a card |
 | `data-pg-isotope-url` | the grid | The choice in the address |
+| `aria-busy="true"` | the grid | Its cards are on their way: the grey ones are left alone, the choice is taken |
 | `data-pg-isotope-tags` | a card | Its words, space between |
 | `data-pg-isotope-sort-<key>` | a card | Its value to sort by |
 | `data-pg-isotope-text` | a card | What the search reads, if not its text |
@@ -234,13 +259,13 @@ grows or shrinks, Lenis learns the page's new height a quarter of a
 second late; tell it at once:
 
 ```js
-document.querySelectorAll("[data-pg-isotope]").forEach((grid) =>
-    grid.addEventListener("pg-isotope:filter", () => lenis.resize()),
-);
+document.addEventListener("pg-isotope:filter", () => lenis.resize(), true);
 ```
 
-On a masonry grid listen to `pg-masonry:layout` too. The events are the
-grid's own and do not bubble.
+On a masonry grid listen to `pg-masonry:layout` instead: it comes once the
+cards have their places. The events are the grid's own and do not bubble;
+heard on their way down — the `true` — one listener has every grid's,
+those that come later too.
 
 ## React (Next)
 
@@ -280,6 +305,26 @@ filtered and sorted by year — with the
 browser's own scroll or Lenis (`?lenis`), light or dark. The photos are
 from [Unsplash](https://unsplash.com/license); the projects, the articles
 and the words are made up.
+
+## In practice, with our other packages
+
+The same page as we would build it on a site:
+[`examples/in-practice/static`](examples/in-practice/static/index.html),
+[`examples/in-practice/react`](examples/in-practice/react/Example.tsx), and
+the look they share, [`example.css`](examples/in-practice/example.css).
+
+| Package            | Does there                                                         |
+| ------------------ | ------------------------------------------------------------------ |
+| masonry            | Places the cards and moves them                                    |
+| skeleton           | Grey before the data: the three grids, each picture's box          |
+| image              | Each picture's box grey until its file is there                    |
+| loading-progress   | The line at the top until all of it is there                       |
+| scrollbar, Lenis   | The page's scroll and its bar; either can be left out              |
+
+A choice needs neither grey nor the line: every card is on the page. The
+pictures are AVIF with a JPEG beside, each in several widths, so a phone's
+column does not fetch a computer's file. The box at the top left is the
+demo's: how long the made-up server takes.
 
 ## The name
 

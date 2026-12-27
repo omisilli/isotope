@@ -122,6 +122,17 @@
                 cursor: text;
                 min-width: 14rem;
             }
+            /* On a phone 16px: under it, iOS zooms the page in on a field. */
+            .row select,
+            .row input[type="search"] {
+                font-size: 1rem;
+            }
+            @media (min-width: 48rem) {
+                .row select,
+                .row input[type="search"] {
+                    font-size: 0.85rem;
+                }
+            }
             .row [aria-current="true"],
             .row [aria-pressed="true"] {
                 background: var(--fg);
@@ -132,7 +143,16 @@
             [data-pg-isotope-count] {
                 margin-left: 0.35rem;
                 font-size: 0.75rem;
+                font-variant-numeric: tabular-nums;
                 opacity: 0.6;
+            }
+            /* Not written yet: its room is kept, so no button grows. */
+            [data-pg-isotope-count]:empty::before {
+                content: "0" / "";
+                visibility: hidden;
+            }
+            [data-pg-isotope-filter="*"] [data-pg-isotope-count]:empty::before {
+                content: "00" / "";
             }
             .checks {
                 display: flex;
@@ -176,6 +196,8 @@
                 margin-top: 0.75rem;
                 font-size: 0.8125rem;
                 color: var(--muted);
+                /* Its line is there before the words are. */
+                min-height: 1lh;
             }
             .result {
                 font-size: 0.875rem;
@@ -205,6 +227,9 @@
                 overflow: hidden;
                 background: var(--line);
             }
+            .pg-imageGroup picture {
+                display: contents;
+            }
             .pg-imageGroup img {
                 display: block;
                 width: 100%;
@@ -213,7 +238,8 @@
             }
 
             /* 1 · The projects: masonry in rows. Two columns on a phone, three
-               from 64rem — and with "All", smaller cards, one column more. */
+               from 64rem — and with "All", smaller cards, one column more. The
+               grid says "all" in its markup, so it is so before the script. */
             .projects {
                 --pg-masonry-columns: 2;
             }
@@ -349,7 +375,56 @@
                 <button data-pg-isotope-filter="gardens">Gardens<span data-pg-isotope-count></span></button>
                 <button data-pg-isotope-filter="wood">Wood<span data-pg-isotope-count></span></button>
             </div>
-            <div id="projects" class="projects" data-pg-isotope data-pg-masonry data-pg-masonry-layout="rows"></div>
+            <div id="projects" class="projects" data-pg-isotope data-pg-masonry data-pg-masonry-layout="rows" data-pg-isotope-active="all">
+                <article class="project" data-pg-isotope-tags="halls gardens">
+                    <div class="pg-imageGroup"><picture><source type="image/avif" srcset="media/gallery-1-small-360.avif 360w, media/gallery-1-small-560.avif 560w, media/gallery-1-small.avif 800w" sizes="(min-width: 80rem) 25rem, (min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 34vw" /><img src="media/gallery-1-small.jpg" width="800" height="450" alt="" loading="lazy" /></picture></div>
+                    <div class="words"><h3>Glass hall in the park</h3><p>Istanbul · 2021</p></div>
+                </article>
+                <article class="project" data-pg-isotope-tags="roofs gardens">
+                    <div class="pg-imageGroup"><picture><source type="image/avif" srcset="media/gallery-2-small-360.avif 360w, media/gallery-2-small.avif 480w" sizes="(min-width: 80rem) 25rem, (min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 34vw" /><img src="media/gallery-2-small.jpg" width="480" height="640" alt="" loading="lazy" /></picture></div>
+                    <div class="words"><h3>Steel net pavilion</h3><p>İzmir · 2019</p></div>
+                </article>
+                <article class="project" data-pg-isotope-tags="halls">
+                    <div class="pg-imageGroup"><picture><source type="image/avif" srcset="media/gallery-3-small-360.avif 360w, media/gallery-3-small.avif 480w" sizes="(min-width: 80rem) 25rem, (min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 34vw" /><img src="media/gallery-3-small.jpg" width="480" height="480" alt="" loading="lazy" /></picture></div>
+                    <div class="words"><h3>Atrium, five floors</h3><p>Ankara · 2022</p></div>
+                </article>
+                <article class="project" data-pg-isotope-tags="roofs">
+                    <div class="pg-imageGroup"><picture><source type="image/avif" srcset="media/gallery-4-small-360.avif 360w, media/gallery-4-small-560.avif 560w, media/gallery-4-small.avif 800w" sizes="(min-width: 80rem) 25rem, (min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 34vw" /><img src="media/gallery-4-small.jpg" width="800" height="600" alt="" loading="lazy" /></picture></div>
+                    <div class="words"><h3>Tower open at the top</h3><p>Istanbul · 2023</p></div>
+                </article>
+                <article class="project" data-pg-isotope-tags="halls roofs">
+                    <div class="pg-imageGroup"><picture><source type="image/avif" srcset="media/gallery-5-small-360.avif 360w, media/gallery-5-small.avif 480w" sizes="(min-width: 80rem) 25rem, (min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 34vw" /><img src="media/gallery-5-small.jpg" width="480" height="720" alt="" loading="lazy" /></picture></div>
+                    <div class="words"><h3>Round reading room</h3><p>Bursa · 2018</p></div>
+                </article>
+                <article class="project" data-pg-isotope-tags="wood">
+                    <div class="pg-imageGroup"><picture><source type="image/avif" srcset="media/gallery-6-small-360.avif 360w, media/gallery-6-small-560.avif 560w, media/gallery-6-small.avif 800w" sizes="(min-width: 80rem) 25rem, (min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 34vw" /><img src="media/gallery-6-small.jpg" width="800" height="450" alt="" loading="lazy" /></picture></div>
+                    <div class="words"><h3>Wooden screen</h3><p>Antalya · 2020</p></div>
+                </article>
+                <article class="project" data-pg-isotope-tags="roofs">
+                    <div class="pg-imageGroup"><picture><source type="image/avif" srcset="media/gallery-7-small-360.avif 360w, media/gallery-7-small.avif 480w" sizes="(min-width: 80rem) 25rem, (min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 34vw" /><img src="media/gallery-7-small.jpg" width="480" height="640" alt="" loading="lazy" /></picture></div>
+                    <div class="words"><h3>Glass roof over a market</h3><p>Konya · 2017</p></div>
+                </article>
+                <article class="project" data-pg-isotope-tags="halls">
+                    <div class="pg-imageGroup"><picture><source type="image/avif" srcset="media/gallery-8-small-360.avif 360w, media/gallery-8-small.avif 480w" sizes="(min-width: 80rem) 25rem, (min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 34vw" /><img src="media/gallery-8-small.jpg" width="480" height="480" alt="" loading="lazy" /></picture></div>
+                    <div class="words"><h3>Curved glass hall</h3><p>Eskişehir · 2024</p></div>
+                </article>
+                <article class="project" data-pg-isotope-tags="roofs gardens">
+                    <div class="pg-imageGroup"><picture><source type="image/avif" srcset="media/gallery-9-small-360.avif 360w, media/gallery-9-small.avif 480w" sizes="(min-width: 80rem) 25rem, (min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 34vw" /><img src="media/gallery-9-small.jpg" width="480" height="600" alt="" loading="lazy" /></picture></div>
+                    <div class="words"><h3>Low roof over a garden</h3><p>Muğla · 2016</p></div>
+                </article>
+                <article class="project" data-pg-isotope-tags="gardens">
+                    <div class="pg-imageGroup"><picture><source type="image/avif" srcset="media/gallery-10-small-360.avif 360w, media/gallery-10-small-560.avif 560w, media/gallery-10-small.avif 800w" sizes="(min-width: 80rem) 25rem, (min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 34vw" /><img src="media/gallery-10-small.jpg" width="800" height="600" alt="" loading="lazy" /></picture></div>
+                    <div class="words"><h3>Tables between trees</h3><p>Istanbul · 2021</p></div>
+                </article>
+                <article class="project" data-pg-isotope-tags="wood roofs">
+                    <div class="pg-imageGroup"><picture><source type="image/avif" srcset="media/gallery-11-small-360.avif 360w, media/gallery-11-small.avif 480w" sizes="(min-width: 80rem) 25rem, (min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 34vw" /><img src="media/gallery-11-small.jpg" width="480" height="720" alt="" loading="lazy" /></picture></div>
+                    <div class="words"><h3>Skylight in a wooden ceiling</h3><p>Kayseri · 2019</p></div>
+                </article>
+                <article class="project" data-pg-isotope-tags="halls">
+                    <div class="pg-imageGroup"><picture><source type="image/avif" srcset="media/gallery-12-small-360.avif 360w, media/gallery-12-small-560.avif 560w, media/gallery-12-small.avif 800w" sizes="(min-width: 80rem) 25rem, (min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 34vw" /><img src="media/gallery-12-small.jpg" width="800" height="450" alt="" loading="lazy" /></picture></div>
+                    <div class="words"><h3>Domed halls by the water</h3><p>Istanbul · 2025</p></div>
+                </article>
+            </div>
             <p class="said" aria-live="polite"></p>
         </section>
 
@@ -390,10 +465,81 @@
                 <button data-pg-isotope-reset>Clear</button>
             </div>
             <p class="result" data-pg-isotope-for="journal" aria-live="polite">
-                <span data-pg-isotope-result></span> of <span class="total"></span> articles
+                <span data-pg-isotope-result>14</span> of 14 articles
             </p>
-            <div id="journal" class="journal" data-pg-isotope data-pg-isotope-url data-pg-masonry data-pg-masonry-layout="rows" data-pg-masonry-stretch></div>
-            <p class="empty" data-pg-isotope-for="journal" data-pg-isotope-empty>
+            <div id="journal" class="journal" data-pg-isotope data-pg-isotope-url data-pg-masonry data-pg-masonry-layout="rows" data-pg-masonry-stretch>
+                <article class="article" data-pg-isotope-tags="glass guide short">
+                    <h3>How a glass roof stays clean</h3>
+                    <p>Rain, slope and a coating that sheds the dust.</p>
+                    <p class="meta">Guide · 6 min</p>
+                </article>
+                <article class="article" data-pg-isotope-tags="steel story long">
+                    <h3>The steel net, knot by knot</h3>
+                    <p>Why the pavilion's net is welded only where it crosses.</p>
+                    <p class="meta">Story · 12 min</p>
+                </article>
+                <article class="article" data-pg-isotope-tags="wood guide short">
+                    <h3>Timber in winter</h3>
+                    <p>What a wooden front does when the frost comes.</p>
+                    <p class="meta">Guide · 5 min</p>
+                </article>
+                <article class="article" data-pg-isotope-tags="glass story long">
+                    <h3>Light through five floors</h3>
+                    <p>Bringing daylight down to the bottom of an atrium.</p>
+                    <p class="meta">Story · 10 min</p>
+                </article>
+                <article class="article" data-pg-isotope-tags="steel interview long">
+                    <h3>Talking to the welders</h3>
+                    <p>Three days on site with the team that built the net.</p>
+                    <p class="meta">Interview · 8 min</p>
+                </article>
+                <article class="article" data-pg-isotope-tags="glass checklist short">
+                    <h3>Before you choose a glass</h3>
+                    <p>Ten questions to ask, from heat to cleaning.</p>
+                    <p class="meta">Checklist · 4 min</p>
+                </article>
+                <article class="article" data-pg-isotope-tags="green guide long">
+                    <h3>A garden on the roof</h3>
+                    <p>Soil, water and roots, a floor above the street.</p>
+                    <p class="meta">Guide · 9 min</p>
+                </article>
+                <article class="article" data-pg-isotope-tags="wood interview long">
+                    <h3>The carpenter's notebook</h3>
+                    <p>Joints drawn by hand for the hall's timber frame — the ones that held and the ones that did not.</p>
+                    <p class="meta">Interview · 14 min</p>
+                </article>
+                <article class="article" data-pg-isotope-tags="green glass story short">
+                    <h3>Planting under glass</h3>
+                    <p>Which trees grow in a covered courtyard.</p>
+                    <p class="meta">Story · 7 min</p>
+                </article>
+                <article class="article" data-pg-isotope-tags="steel guide long">
+                    <h3>Steel that rusts on purpose</h3>
+                    <p>Weathering steel: where it works and where it stains.</p>
+                    <p class="meta">Guide · 11 min</p>
+                </article>
+                <article class="article" data-pg-isotope-tags="glass story short">
+                    <h3>Opening day</h3>
+                    <p>The park hall, the morning it opened.</p>
+                    <p class="meta">Story · 3 min</p>
+                </article>
+                <article class="article" data-pg-isotope-tags="wood checklist short">
+                    <h3>Checking a wooden deck</h3>
+                    <p>What to look at each spring, board by board.</p>
+                    <p class="meta">Checklist · 4 min</p>
+                </article>
+                <article class="article" data-pg-isotope-tags="green steel story long">
+                    <h3>Shade without a wall</h3>
+                    <p>Trees, slats and a net as a sunscreen.</p>
+                    <p class="meta">Story · 9 min</p>
+                </article>
+                <article class="article" data-pg-isotope-tags="green interview short">
+                    <h3>Asking the gardener</h3>
+                    <p>A year of the roof garden, season by season.</p>
+                    <p class="meta">Interview · 6 min</p>
+                </article>
+            </div>
+            <p class="empty" data-pg-isotope-for="journal" data-pg-isotope-empty hidden>
                 No articles with all of these.<button data-pg-isotope-for="journal" data-pg-isotope-reset>Clear</button>
             </p>
             <p class="said"></p>
@@ -419,7 +565,56 @@
                 <button data-pg-isotope-sort="-year">Newest</button>
                 <button data-pg-isotope-sort="year">Oldest</button>
             </div>
-            <div id="walls" class="walls" data-pg-isotope data-pg-masonry></div>
+            <div id="walls" class="walls" data-pg-isotope data-pg-masonry>
+                <article class="wall" data-pg-isotope-tags="halls gardens" data-pg-isotope-sort-year="2021">
+                    <div class="pg-imageGroup" style="aspect-ratio: 800 / 450"><picture><source type="image/avif" srcset="media/gallery-1-small-360.avif 360w, media/gallery-1-small-560.avif 560w, media/gallery-1-small.avif 800w" sizes="auto, (min-width: 80rem) 25rem, (min-width: 64rem) 33vw, 50vw" /><img src="media/gallery-1-small.jpg" width="800" height="450" alt="" loading="lazy" /></picture></div>
+                    <div class="words">Glass hall in the park <span>· 2021</span></div>
+                </article>
+                <article class="wall" data-pg-isotope-tags="roofs gardens" data-pg-isotope-sort-year="2019">
+                    <div class="pg-imageGroup" style="aspect-ratio: 480 / 640"><picture><source type="image/avif" srcset="media/gallery-2-small-360.avif 360w, media/gallery-2-small.avif 480w" sizes="auto, (min-width: 80rem) 25rem, (min-width: 64rem) 33vw, 50vw" /><img src="media/gallery-2-small.jpg" width="480" height="640" alt="" loading="lazy" /></picture></div>
+                    <div class="words">Steel net pavilion <span>· 2019</span></div>
+                </article>
+                <article class="wall" data-pg-isotope-tags="halls" data-pg-isotope-sort-year="2022">
+                    <div class="pg-imageGroup" style="aspect-ratio: 480 / 480"><picture><source type="image/avif" srcset="media/gallery-3-small-360.avif 360w, media/gallery-3-small.avif 480w" sizes="auto, (min-width: 80rem) 25rem, (min-width: 64rem) 33vw, 50vw" /><img src="media/gallery-3-small.jpg" width="480" height="480" alt="" loading="lazy" /></picture></div>
+                    <div class="words">Atrium, five floors <span>· 2022</span></div>
+                </article>
+                <article class="wall" data-pg-isotope-tags="roofs" data-pg-isotope-sort-year="2023">
+                    <div class="pg-imageGroup" style="aspect-ratio: 800 / 600"><picture><source type="image/avif" srcset="media/gallery-4-small-360.avif 360w, media/gallery-4-small-560.avif 560w, media/gallery-4-small.avif 800w" sizes="auto, (min-width: 80rem) 25rem, (min-width: 64rem) 33vw, 50vw" /><img src="media/gallery-4-small.jpg" width="800" height="600" alt="" loading="lazy" /></picture></div>
+                    <div class="words">Tower open at the top <span>· 2023</span></div>
+                </article>
+                <article class="wall" data-pg-isotope-tags="halls roofs" data-pg-isotope-sort-year="2018">
+                    <div class="pg-imageGroup" style="aspect-ratio: 480 / 720"><picture><source type="image/avif" srcset="media/gallery-5-small-360.avif 360w, media/gallery-5-small.avif 480w" sizes="auto, (min-width: 80rem) 25rem, (min-width: 64rem) 33vw, 50vw" /><img src="media/gallery-5-small.jpg" width="480" height="720" alt="" loading="lazy" /></picture></div>
+                    <div class="words">Round reading room <span>· 2018</span></div>
+                </article>
+                <article class="wall" data-pg-isotope-tags="wood" data-pg-isotope-sort-year="2020">
+                    <div class="pg-imageGroup" style="aspect-ratio: 800 / 450"><picture><source type="image/avif" srcset="media/gallery-6-small-360.avif 360w, media/gallery-6-small-560.avif 560w, media/gallery-6-small.avif 800w" sizes="auto, (min-width: 80rem) 25rem, (min-width: 64rem) 33vw, 50vw" /><img src="media/gallery-6-small.jpg" width="800" height="450" alt="" loading="lazy" /></picture></div>
+                    <div class="words">Wooden screen <span>· 2020</span></div>
+                </article>
+                <article class="wall" data-pg-isotope-tags="roofs" data-pg-isotope-sort-year="2017">
+                    <div class="pg-imageGroup" style="aspect-ratio: 480 / 640"><picture><source type="image/avif" srcset="media/gallery-7-small-360.avif 360w, media/gallery-7-small.avif 480w" sizes="auto, (min-width: 80rem) 25rem, (min-width: 64rem) 33vw, 50vw" /><img src="media/gallery-7-small.jpg" width="480" height="640" alt="" loading="lazy" /></picture></div>
+                    <div class="words">Glass roof over a market <span>· 2017</span></div>
+                </article>
+                <article class="wall" data-pg-isotope-tags="halls" data-pg-isotope-sort-year="2024">
+                    <div class="pg-imageGroup" style="aspect-ratio: 480 / 480"><picture><source type="image/avif" srcset="media/gallery-8-small-360.avif 360w, media/gallery-8-small.avif 480w" sizes="auto, (min-width: 80rem) 25rem, (min-width: 64rem) 33vw, 50vw" /><img src="media/gallery-8-small.jpg" width="480" height="480" alt="" loading="lazy" /></picture></div>
+                    <div class="words">Curved glass hall <span>· 2024</span></div>
+                </article>
+                <article class="wall" data-pg-isotope-tags="roofs gardens" data-pg-isotope-sort-year="2016">
+                    <div class="pg-imageGroup" style="aspect-ratio: 480 / 600"><picture><source type="image/avif" srcset="media/gallery-9-small-360.avif 360w, media/gallery-9-small.avif 480w" sizes="auto, (min-width: 80rem) 25rem, (min-width: 64rem) 33vw, 50vw" /><img src="media/gallery-9-small.jpg" width="480" height="600" alt="" loading="lazy" /></picture></div>
+                    <div class="words">Low roof over a garden <span>· 2016</span></div>
+                </article>
+                <article class="wall" data-pg-isotope-tags="gardens" data-pg-isotope-sort-year="2021">
+                    <div class="pg-imageGroup" style="aspect-ratio: 800 / 600"><picture><source type="image/avif" srcset="media/gallery-10-small-360.avif 360w, media/gallery-10-small-560.avif 560w, media/gallery-10-small.avif 800w" sizes="auto, (min-width: 80rem) 25rem, (min-width: 64rem) 33vw, 50vw" /><img src="media/gallery-10-small.jpg" width="800" height="600" alt="" loading="lazy" /></picture></div>
+                    <div class="words">Tables between trees <span>· 2021</span></div>
+                </article>
+                <article class="wall" data-pg-isotope-tags="wood roofs" data-pg-isotope-sort-year="2019">
+                    <div class="pg-imageGroup" style="aspect-ratio: 480 / 720"><picture><source type="image/avif" srcset="media/gallery-11-small-360.avif 360w, media/gallery-11-small.avif 480w" sizes="auto, (min-width: 80rem) 25rem, (min-width: 64rem) 33vw, 50vw" /><img src="media/gallery-11-small.jpg" width="480" height="720" alt="" loading="lazy" /></picture></div>
+                    <div class="words">Skylight in a wooden ceiling <span>· 2019</span></div>
+                </article>
+                <article class="wall" data-pg-isotope-tags="halls" data-pg-isotope-sort-year="2025">
+                    <div class="pg-imageGroup" style="aspect-ratio: 800 / 450"><picture><source type="image/avif" srcset="media/gallery-12-small-360.avif 360w, media/gallery-12-small-560.avif 560w, media/gallery-12-small.avif 800w" sizes="auto, (min-width: 80rem) 25rem, (min-width: 64rem) 33vw, 50vw" /><img src="media/gallery-12-small.jpg" width="800" height="450" alt="" loading="lazy" /></picture></div>
+                    <div class="words">Domed halls by the water <span>· 2025</span></div>
+                </article>
+            </div>
             <p class="said"></p>
         </section>
 
@@ -428,71 +623,6 @@
             import { initMasonry } from "https://cdn.jsdelivr.net/npm/@plusguard/masonry@1.1.2/dist/index.js";
 
             const query = new URLSearchParams(location.search);
-
-            // 1, 3 · The projects: a picture, a name, where and when.
-            const PROJECTS = [
-                ["Glass hall in the park", "Istanbul", 2021, "halls gardens", 1, 800, 450],
-                ["Steel net pavilion", "İzmir", 2019, "roofs gardens", 2, 480, 640],
-                ["Atrium, five floors", "Ankara", 2022, "halls", 3, 480, 480],
-                ["Tower open at the top", "Istanbul", 2023, "roofs", 4, 800, 600],
-                ["Round reading room", "Bursa", 2018, "halls roofs", 5, 480, 720],
-                ["Wooden screen", "Antalya", 2020, "wood", 6, 800, 450],
-                ["Glass roof over a market", "Konya", 2017, "roofs", 7, 480, 640],
-                ["Curved glass hall", "Eskişehir", 2024, "halls", 8, 480, 480],
-                ["Low roof over a garden", "Muğla", 2016, "roofs gardens", 9, 480, 600],
-                ["Tables between trees", "Istanbul", 2021, "gardens", 10, 800, 600],
-                ["Skylight in a wooden ceiling", "Kayseri", 2019, "wood roofs", 11, 480, 720],
-                ["Domed halls by the water", "Istanbul", 2025, "halls", 12, 800, 450],
-            ];
-            const projects = document.querySelector("#projects");
-            const walls = document.querySelector("#walls");
-            PROJECTS.forEach(([name, city, year, tags, n, w, h]) => {
-                const card = document.createElement("article");
-                card.className = "project";
-                card.dataset.pgIsotopeTags = tags;
-                card.innerHTML = `
-                    <div class="pg-imageGroup"><img src="media/gallery-${n}-small.jpg" width="${w}" height="${h}" alt="" loading="lazy" /></div>
-                    <div class="words"><h3>${name}</h3><p>${city} · ${year}</p></div>`;
-                projects.append(card);
-
-                const wall = document.createElement("article");
-                wall.className = "wall";
-                wall.dataset.pgIsotopeTags = tags;
-                wall.dataset.pgIsotopeSortYear = year;
-                wall.innerHTML = `
-                    <div class="pg-imageGroup" style="aspect-ratio: ${w} / ${h}"><img src="media/gallery-${n}-small.jpg" width="${w}" height="${h}" alt="" loading="lazy" /></div>
-                    <div class="words">${name} <span>· ${year}</span></div>`;
-                walls.append(wall);
-            });
-
-            // 2 · The journal: a title, a line, its topics, its kind and how many
-            // minutes it takes to read — up to seven is short.
-            const ARTICLES = [
-                ["How a glass roof stays clean", "Rain, slope and a coating that sheds the dust.", "glass", "guide", 6],
-                ["The steel net, knot by knot", "Why the pavilion's net is welded only where it crosses.", "steel", "story", 12],
-                ["Timber in winter", "What a wooden front does when the frost comes.", "wood", "guide", 5],
-                ["Light through five floors", "Bringing daylight down to the bottom of an atrium.", "glass", "story", 10],
-                ["Talking to the welders", "Three days on site with the team that built the net.", "steel", "interview", 8],
-                ["Before you choose a glass", "Ten questions to ask, from heat to cleaning.", "glass", "checklist", 4],
-                ["A garden on the roof", "Soil, water and roots, a floor above the street.", "green", "guide", 9],
-                ["The carpenter's notebook", "Joints drawn by hand for the hall's timber frame — the ones that held and the ones that did not.", "wood", "interview", 14],
-                ["Planting under glass", "Which trees grow in a covered courtyard.", "green glass", "story", 7],
-                ["Steel that rusts on purpose", "Weathering steel: where it works and where it stains.", "steel", "guide", 11],
-                ["Opening day", "The park hall, the morning it opened.", "glass", "story", 3],
-                ["Checking a wooden deck", "What to look at each spring, board by board.", "wood", "checklist", 4],
-                ["Shade without a wall", "Trees, slats and a net as a sunscreen.", "green steel", "story", 9],
-                ["Asking the gardener", "A year of the roof garden, season by season.", "green", "interview", 6],
-            ];
-            const KIND = { guide: "Guide", story: "Story", interview: "Interview", checklist: "Checklist" };
-            const journal = document.querySelector("#journal");
-            ARTICLES.forEach(([title, line, topics, kind, minutes]) => {
-                const card = document.createElement("article");
-                card.className = "article";
-                card.dataset.pgIsotopeTags = `${topics} ${kind} ${minutes <= 7 ? "short" : "long"}`;
-                card.innerHTML = `<h3>${title}</h3><p>${line}</p><p class="meta">${KIND[kind]} · ${minutes} min</p>`;
-                journal.append(card);
-            });
-            document.querySelector(".total").textContent = ARTICLES.length;
 
             // What each grid says after a change.
             document.querySelectorAll("[data-pg-isotope]").forEach((grid) => {
@@ -513,10 +643,7 @@
             if (query.has("lenis")) {
                 const { default: Lenis } = await import("https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs");
                 const lenis = new Lenis({ autoRaf: true });
-                document.querySelectorAll("[data-pg-isotope]").forEach((grid) => {
-                    grid.addEventListener("pg-isotope:filter", () => lenis.resize());
-                    grid.addEventListener("pg-masonry:layout", () => lenis.resize());
-                });
+                document.addEventListener("pg-masonry:layout", () => lenis.resize(), true);
             }
 
             initMasonry();
@@ -537,7 +664,7 @@
                     });
                 });
             links();
-            journal.addEventListener("pg-isotope:filter", links);
+            document.querySelector("#journal").addEventListener("pg-isotope:filter", links);
             addEventListener("popstate", links);
         </script>
         <script>

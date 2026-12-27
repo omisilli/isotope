@@ -22,6 +22,10 @@
  *   data-pg-isotope              the grid: each child element is a card
  *   data-pg-isotope-url          the grid: the choice goes into the address
  *                                and comes back from it
+ *   aria-busy="true"             the grid: its cards are not here yet — what
+ *                                stands in it (grey ones) is left alone; the
+ *                                controls answer, and the cards that come are
+ *                                filtered by what was chosen
  *   data-pg-isotope-tags         a card: its words, space between
  *   data-pg-isotope-sort-<key>   a card: its value to sort by
  *   data-pg-isotope-text         a card: what the search reads (its text
@@ -81,6 +85,7 @@ const EMPTY = "data-pg-isotope-empty";
 /* Written by the script. */
 const READY = "data-pg-isotope-ready";
 const ACTIVE = "data-pg-isotope-active";
+const BUSY = "aria-busy";
 const MASONRY = "data-pg-masonry";
 const MASONRY_OUT = "data-pg-masonry-out";
 
@@ -119,6 +124,9 @@ const words = (s: string | null): string[] => (s ?? "").toLowerCase().split(/\s+
 
 const cardsOf = (root: HTMLElement): HTMLElement[] =>
     [...root.children].filter((el): el is HTMLElement => el instanceof HTMLElement && !NOT_CARDS.has(el.tagName));
+
+/* Its cards are still on their way. */
+const waiting = (root: HTMLElement): boolean => root.getAttribute(BUSY) === "true";
 
 /* ---------- which grid, which group ---------- */
 
@@ -301,8 +309,8 @@ function writeControls(g: Grid, cards: HTMLElement[]): void {
         }
         const count = countEl(el);
         if (count) {
-            const n = cards.filter((c) => passes(g, c, name, value || ALL)).length;
-            if (count.textContent !== String(n)) count.textContent = String(n);
+            const n = waiting(g.root) ? "" : String(cards.filter((c) => passes(g, c, name, value || ALL)).length);
+            if (count.textContent !== n) count.textContent = n;
         }
     });
     controls(g.root, `[${SORT}]`).forEach((el) => {
@@ -328,9 +336,27 @@ function place(root: HTMLElement, card: HTMLElement, shown: boolean): void {
     } else if (card.hidden === shown) card.hidden = !shown;
 }
 
+/* Before the cards: CSS may change the grid for "all". */
+function writeActive(g: Grid): void {
+    const chosen = [...g.groups.values()].flatMap((s) => [...s]);
+    const active = chosen.length ? chosen.join(" ") : "all";
+    if (g.root.getAttribute(ACTIVE) !== active) g.root.setAttribute(ACTIVE, active);
+}
+
 function apply(g: Grid, how: { history?: "push" | "replace" } = {}): void {
     const { root } = g;
     const cards = cardsOf(root);
+
+    // Not here yet: the choice is taken — the controls and the address say it —
+    // and nothing is counted, hidden or moved.
+    if (waiting(root)) {
+        writeActive(g);
+        writeControls(g, cards);
+        controls(root, `[${RESULT}]`).forEach((el) => (el.textContent = ""));
+        controls(root, `[${EMPTY}]`).forEach((el) => (el.hidden = true));
+        if (how.history && root.hasAttribute(URL_ATTR)) writeUrl(g, how.history);
+        return;
+    }
 
     // The cards' own order: the page's, while they are not sorted.
     if (!sortedByUs.has(root)) cards.forEach((c, i) => origin.set(c, i));
@@ -345,10 +371,7 @@ function apply(g: Grid, how: { history?: "push" | "replace" } = {}): void {
     if (g.sort) sortedByUs.add(root);
     else sortedByUs.delete(root);
 
-    // Before the cards: CSS may change the grid for "all".
-    const chosen = [...g.groups.values()].flatMap((s) => [...s]);
-    const active = chosen.length ? chosen.join(" ") : "all";
-    if (root.getAttribute(ACTIVE) !== active) root.setAttribute(ACTIVE, active);
+    writeActive(g);
 
     const show = new Set(order.filter((c) => passes(g, c)));
     order.forEach((c) => place(root, c, show.has(c)));
@@ -378,7 +401,7 @@ function forget(g: Grid): void {
     cardsOf(g.root).forEach((c) => place(g.root, c, true));
     g.root.removeAttribute(READY);
     g.root.removeAttribute(ACTIVE);
-    controls(g.root, `[${EMPTY}]`).forEach((el) => (el.hidden = false));
+    controls(g.root, `[${EMPTY}]`).forEach((el) => (el.hidden = true));
 }
 
 /* ---------- start ---------- */
@@ -392,7 +415,6 @@ export function initIsotope(): () => void {
     grids.forEach(forget);
     grids.clear();
 
-    let pending = 0;
     let dirty = true;
     const changed = new Set<HTMLElement>();
 
@@ -403,11 +425,13 @@ export function initIsotope(): () => void {
         if (root.hasAttribute(URL_ATTR)) readUrl(g);
         root.setAttribute(READY, "");
         apply(g);
-        cards.observe(root, { childList: true });
+        cards.observe(root, { childList: true, attributes: true, attributeFilter: [BUSY] });
     };
 
+    // Run from the observers themselves, not a frame later: cards that come,
+    // alone or in a grid of their own, are left out before they are drawn —
+    // and before masonry gives them a place.
     const update = (): void => {
-        pending = 0;
         if (live !== self) return;
         if (dirty) {
             dirty = false;
@@ -424,23 +448,25 @@ export function initIsotope(): () => void {
             if (g) apply(g);
         });
         changed.clear();
+        // The script's own moves.
+        cards.takeRecords();
     };
 
-    const schedule = (): void => {
-        if (!pending) pending = requestAnimationFrame(update);
-    };
-
-    // Cards the page adds or takes away: they are filtered and sorted too.
-    // The script's own moves come back here; they are dropped.
+    // Cards the page adds or takes away: they are filtered and sorted too; and
+    // a grid whose cards are here now — aria-busy taken away.
     const cards = new MutationObserver((records) => {
         records.forEach((r) => {
+            if (r.type === "attributes") {
+                changed.add(r.target as HTMLElement);
+                return;
+            }
             const added = [...r.addedNodes].some((n) => n instanceof HTMLElement && !NOT_CARDS.has(n.tagName));
             const removed = [...r.removedNodes].some(
                 (n) => n instanceof HTMLElement && !(n as HTMLElement).isConnected,
             );
             if (added || removed) changed.add(r.target as HTMLElement);
         });
-        schedule();
+        update();
     });
 
     // A grid added or taken away anywhere.
@@ -454,7 +480,7 @@ export function initIsotope(): () => void {
             if (nodes.some((n) => n instanceof Element && (n.hasAttribute(ROOT) || !!n.querySelector(`[${ROOT}]`))))
                 dirty = true;
         }
-        if (dirty) schedule();
+        if (dirty) update();
     });
     tree.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: [ROOT] });
 
@@ -570,13 +596,11 @@ export function initIsotope(): () => void {
     };
 
     update();
-    cards.takeRecords();
 
     return () => {
         if (live !== self) return;
         live = null;
         chooseNow = null;
-        cancelAnimationFrame(pending);
         tree.disconnect();
         cards.disconnect();
         document.removeEventListener("click", onClick);
